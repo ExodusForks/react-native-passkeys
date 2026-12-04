@@ -1,5 +1,12 @@
 # react-native-passkeys
 
+## 0.3.3-exodus.11
+
+### Fixed
+
+- Reject iOS passkey failures with Apple's `ASAuthorizationError` number as the error code instead of its error domain.
+- Report Apple's error 1010 (iCloud Keychain off, iOS 26+) as `NOT_SUPPORTED: iCloud Keychain is off` instead of `Unknown Exception`.
+
 ## 0.3.3-exodus.10
 
 ### Fixed

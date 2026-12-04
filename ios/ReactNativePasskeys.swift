@@ -21,6 +21,9 @@ func handleASAuthorizationError(error: NSError) -> Error {
       return AppError.passkeyRequestFailedException(error)
     case 4004:
       return AppError.notConfiguredException
+    // deviceNotConfiguredForPasskeyCreation, iOS 26 SDK
+    case 1010:
+      return AppError.iCloudKeychainOffException
     default:
       return AppError.genericError("Unknown Exception")
   }
@@ -157,7 +160,7 @@ class ReactNativePasskeys: NSObject, PasskeyResultHandler {
     let nsError = error as NSError
     let customError = handleASAuthorizationError(error:nsError)
 
-    promise.reject(nsError.domain, customError.localizedDescription, customError)
+    promise.reject(String(nsError.code), customError.localizedDescription, customError)
   }
 
   @objc
