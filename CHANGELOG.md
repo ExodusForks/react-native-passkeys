@@ -5,7 +5,7 @@
 ### Fixed
 
 - Reject iOS passkey failures with Apple's `ASAuthorizationError` number as the error code instead of its error domain.
-- Report iCloud Keychain off on iOS (Apple's error 1010, or 1004 with Apple's `Syncing platform authenticator` text) as `NOT_SUPPORTED: iCloud Keychain is off`, and an Apple error 1004 that says the app is not associated with the domain as the app site association error.
+- Report Apple's error 1010 (iCloud Keychain off, iOS 26+) as `NOT_SUPPORTED: iCloud Keychain is off` instead of `Unknown Exception`.
 
 ## 0.3.3-exodus.10
 
