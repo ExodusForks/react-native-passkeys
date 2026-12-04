@@ -3,6 +3,7 @@ import Foundation
 enum AppError: Error {
   case notSupportedException
   case notConfiguredException
+  case iCloudKeychainOffException
   case pendingPasskeyRequestException
   case deviceAuthenticationException
   case userCancelledException
@@ -25,6 +26,8 @@ extension AppError: LocalizedError {
         return "Your Apple app site association is not properly configured."
       case .notSupportedException:
         return "NOT_SUPPORTED: Passkeys are not supported on this iOS version. Please use iOS 15 or above."
+      case .iCloudKeychainOffException:
+        return "NOT_SUPPORTED: iCloud Keychain is off"
       case .pendingPasskeyRequestException:
         return "There is already a pending passkey request"
       case .deviceAuthenticationException:

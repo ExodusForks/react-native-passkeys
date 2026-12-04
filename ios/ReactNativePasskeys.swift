@@ -17,13 +17,28 @@ func handleASAuthorizationError(error: NSError) -> Error {
   switch error.code {
     case 1001:
       return AppError.userCancelledException
+    case 1004 where appleErrorText(error).contains("Syncing platform authenticator"):
+      return AppError.iCloudKeychainOffException
+    case 1004 where appleErrorText(error).contains("is not associated with domain"):
+      return AppError.notConfiguredException
     case 1004:
       return AppError.passkeyRequestFailedException(error)
     case 4004:
       return AppError.notConfiguredException
+    // deviceNotConfiguredForPasskeyCreation, iOS 26 SDK
+    case 1010:
+      return AppError.iCloudKeychainOffException
     default:
       return AppError.genericError("Unknown Exception")
   }
+}
+
+private func appleErrorText(_ error: NSError) -> String {
+  var texts = [error.localizedDescription, error.localizedFailureReason]
+  if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+    texts += [underlyingError.localizedDescription, underlyingError.localizedFailureReason]
+  }
+  return texts.compactMap { $0 }.joined(separator: "\n")
 }
 
 
@@ -157,7 +172,7 @@ class ReactNativePasskeys: NSObject, PasskeyResultHandler {
     let nsError = error as NSError
     let customError = handleASAuthorizationError(error:nsError)
 
-    promise.reject(nsError.domain, customError.localizedDescription, customError)
+    promise.reject(String(nsError.code), customError.localizedDescription, customError)
   }
 
   @objc
