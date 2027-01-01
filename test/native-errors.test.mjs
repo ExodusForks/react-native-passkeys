@@ -9,6 +9,7 @@ for (const operation of ['Create', 'Get']) {
     const error = Object.assign(new Error('UnknownError: '), {
       code: `Passkey ${operation}`,
       userInfo: {
+        passkeyReason: 'unknown',
         nativeExceptionClasses: [
           name,
           'com.google.android.gms.common.api.ApiException',
@@ -20,6 +21,7 @@ for (const operation of ['Create', 'Get']) {
 
     await assert.rejects(withNativeExceptionChain(() => Promise.reject(error)), (caught) => {
       assert.equal(caught, error);
+      assert.equal(caught.userInfo.passkeyReason, 'unknown');
       assert.equal(caught.name, name);
       assert.equal(caught.message, 'UnknownError: ');
       assert.equal(caught.code, `Passkey ${operation}`);

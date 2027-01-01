@@ -12,10 +12,12 @@ const LINKING_ERROR =
 
 const passkeys = NativeModules.ReactNativePasskeys
 
-const ReactNativePasskeys = passkeys
-  ? {
+function bindPasskeys() {
+  return {
     isSupported: passkeys.isSupported.bind(passkeys),
     isAutoFillAvailable: passkeys.isAutoFillAvailable?.bind(passkeys),
+    getDeviceSecurityStatus: () => passkeys.getDeviceSecurityStatus?.() ?? "unknown",
+    openCredentialSettings: () => passkeys.openCredentialSettings?.() ?? "unavailable",
     get: (request: PublicKeyCredentialRequestOptionsJSON) =>
       withNativeExceptionChain(() => passkeys.get(request)),
     async create(
@@ -34,14 +36,18 @@ const ReactNativePasskeys = passkeys
         },
       };
     },
-  }
-  : (new Proxy(
-    {},
+  };
+}
+
+const ReactNativePasskeys = passkeys
+  ? bindPasskeys()
+  : new Proxy(
+    {} as ReturnType<typeof bindPasskeys>,
     {
       get() {
         throw new Error(LINKING_ERROR);
       },
     }
-  ) as any);
+  );
 
 export default ReactNativePasskeys
