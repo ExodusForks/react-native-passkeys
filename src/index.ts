@@ -40,6 +40,14 @@ export async function get(
 	return processResult(await ReactNativePasskeysModule.get(request));
 }
 
+export async function getDeviceSecurityStatus(): Promise<DeviceSecurityStatus> {
+  return ReactNativePasskeysModule.getDeviceSecurityStatus();
+}
+
+export async function openCredentialSettings(): Promise<CredentialSettingsResult> {
+  return ReactNativePasskeysModule.openCredentialSettings();
+}
+
 function processResult<T>(result: T) {
   // Android returns string, iOS returns object
   if (typeof result === "string") {
@@ -47,3 +55,28 @@ function processResult<T>(result: T) {
   }
   return result;
 }
+
+export type DeviceSecurityStatus = "secure" | "unsecured" | "unknown";
+export type CredentialSettingsResult = "opened" | "unavailable";
+
+export type PasskeyReason =
+  | "canceled"
+  | "interrupted"
+  | "noProvider"
+  | "providerConfiguration"
+  | "unsupported"
+  | "dom"
+  | "unknown"
+  | "noActivity"
+  | "invalidResponse";
+
+export type DomReason = "constraint" | "notAllowed" | "timeout" | "security" | "other";
+
+export type AndroidPasskeyError = Error & {
+  code: "Passkey Create" | "Passkey Get";
+  userInfo?: {
+    passkeyReason?: PasskeyReason;
+    domReason?: DomReason;
+    nativeExceptionClasses?: string[];
+  };
+};
